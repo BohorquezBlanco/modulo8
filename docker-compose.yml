@@ -1,0 +1,45 @@
+services:
+  # 1. Base de Datos MySQL en el puerto 3306
+  db:
+    image: mysql:8.0
+    container_name: mysql_database
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: mi_base_datos
+      MYSQL_USER: usuario_node
+      MYSQL_PASSWORD: usuario_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - mysql_data:/var/lib/mysql
+
+  # 2. Backend Node.js en el puerto 4000
+  backend:
+    image: ilgrandebachetto/bohorquez-backend:v1 
+    container_name: bohorquez-backend
+    restart: always
+    ports:
+      - "4000:4000" 
+    environment:
+      - DB_HOST=db 
+      - DB_USER=usuario_node
+      - DB_PASSWORD=usuario_password
+      - DB_NAME=mi_base_datos
+      - PORT=4000
+    depends_on:
+      - db
+
+  # 3. Frontend React + Nginx en el puerto 3000
+  frontend:
+    image: ilgrandebachetto/bohorquez-frontend:v1 
+    container_name: bohorquez-frontend
+    restart: always
+    ports:
+      - "3000:80" 
+    depends_on:
+      - backend
+
+volumes:
+  mysql_data:
